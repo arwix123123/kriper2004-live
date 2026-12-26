@@ -1,0 +1,156 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сторож · Крипер2004</title>
+<style>
+:root{--bg:#0d1110;--card:#151b18;--up:#1d2521;--line:#29332d;--text:#e9efea;--mute:#98a79d;--ok:#5fd38a;--warn:#ffc857;--bad:#ff7b6b;--blue:#7ab8ff;--mono:Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--blue)}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+[hidden]{display:none!important}
+*{scrollbar-width:thin;scrollbar-color:#3a473f transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding:10px 16px}
+.state{display:flex;align-items:center;gap:12px;flex:1 1 280px;min-width:0}
+.lamp{width:16px;height:16px;border-radius:50%;background:var(--mute);flex:none}
+.lamp.ok{background:var(--ok)}.lamp.bad{background:var(--bad)}.lamp.warn{background:var(--warn)}
+h1{font-size:19px;line-height:1.25;margin:0;font-weight:650}.state p{margin:0;color:var(--mute);font-size:13.5px}
+.timer{line-height:1.2}.timer small{display:block;color:var(--mute);font-size:12.5px}
+.timer b{font:600 20px/1.2 var(--mono);white-space:nowrap}
+.btn{background:var(--up);border:1px solid var(--line);border-radius:8px;padding:7px 13px;text-decoration:none;color:var(--text);font-size:14px;white-space:nowrap}
+.btn:hover{border-color:#47564c}.btn[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+main{padding:14px 16px;max-width:1900px;margin:0 auto}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mon{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;width:100%;text-align:left}
+.mon:hover{border-color:#5a6b60}.mon.alarm{border-color:var(--bad)}
+.mon img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;display:block}
+.mon span{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;font-size:15px;width:100%}
+.play{position:relative}.play iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.mon em{font-style:normal}.lnk{background:none;border:0;padding:0;color:var(--blue);white-space:nowrap}.mon .t{font-weight:650;order:-1}.mon .b{color:var(--mute);font-size:13.5px;overflow-wrap:anywhere}
+.rec{font-style:normal;font-weight:600;font-size:13px}.rec.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-right:6px}
+.rec.off{color:var(--bad)}
+@media(prefers-reduced-motion:no-preference){.rec.on::before{animation:r 2s infinite}@keyframes r{50%{opacity:.35}}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:12px;margin-top:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.cols>.box{height:clamp(380px,56vh,760px)}
+.hd{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:51px}
+.hd h2{font-size:16px;margin:0 auto 0 4px;font-weight:650}
+.tab{background:none;border:0;border-radius:7px;padding:6px 11px;color:var(--mute);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--up);color:var(--text);font-weight:600}
+.tab i{font-style:normal;font-size:12px;background:var(--warn);color:#201800;border-radius:9px;padding:1px 7px;margin-left:5px;font-weight:650}
+.tools{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tools input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+.tools input::placeholder{color:var(--mute)}
+.list{overflow:auto;flex:1;overscroll-behavior:contain}
+.ev{padding:10px 13px;border-bottom:1px solid var(--line)}
+.ev .h{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.ev .h b{color:var(--warn);font-weight:600}
+.ev.bad .h b{color:var(--bad)}.ev.ok .h b{color:var(--ok)}.ev time{color:var(--mute);white-space:nowrap}
+.ev p{margin:2px 0 0;overflow-wrap:anywhere}.ev.new{background:#2a2413}
+.ev details summary{cursor:pointer;color:var(--blue);font-size:13.5px}
+.m{padding:4px 13px;overflow-wrap:anywhere;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}
+.m time{color:var(--mute);font-size:12.5px;padding-top:2px}.m b{font-weight:600;color:#b9c9bf}
+.m.imp{background:#1c2a22}.m.own{background:#3a2d10}.m.own b{color:var(--warn)}
+.empty{padding:18px 14px;color:var(--mute)}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
+.foot .in{padding:10px 14px;max-height:300px;overflow:auto}.foot .in div.q{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.foot .in div.q:last-child{border:0}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px}.ch span{color:var(--mute)}.ch .bad{color:var(--bad)}.ch .run{color:var(--warn)}
+pre{margin:0;font:12.5px/1.5 var(--mono);color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+#others{display:grid;gap:12px;margin-bottom:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.vid{position:relative;aspect-ratio:16/9;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#big{position:fixed;inset:0;background:#070a09f5;z-index:9;display:flex;flex-direction:column;padding:12px 16px;gap:10px}
+#big .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#big h2{margin:0 auto 0 0;font-size:18px}
+#stage{flex:1;min-height:0;position:relative}#stage img,#stage iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border:0}
+#rw{display:flex;gap:12px;align-items:center}#rw input{flex:1;accent-color:var(--warn)}#rw b{font-family:var(--mono);min-width:92px;text-align:right}
+@media(max-width:1150px){.cols,.pub .cols,.foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:760px){header{position:static}.cols,.pub .cols,.foot,.wall{grid-template-columns:minmax(0,1fr)}.cols>.box{height:auto;max-height:70vh}main{padding:12px}}
+</style></head><body>
+<header>
+ <div class="state"><span class="lamp" id="lamp"></span><div><h1 id="head">Загружаю…</h1><p id="sub"></p></div></div>
+ <div class="timer"><small>STOP на сайте</small><b id="t_stop">…</b></div>
+ <div class="timer"><small>Таймер штаба, 31 декабря</small><b id="t_hq">…</b></div>
+ <nav><button class="btn" id="snd" aria-pressed="false">Оповещать меня</button>
+ <a class="btn" target="_blank" rel="noopener" href="https://arwix123123.github.io/kriper2004-board/">Доска</a><a class="btn" target="_blank" rel="noopener" href="https://arwix123123.github.io/kriper2004-decoder/">Расшифровщик</a></nav>
+</header>
+<main>
+ <div id="others"></div>
+ <div class="wall">
+  <button class="mon" data-m="hq"><img id="i_hq" alt="Кадр штаба Доронина"><span class="t">Штаб Доронина<i class="rec" id="r_hq"></i></span><span class="b" id="b_hq"></span></button>
+  <div class="mon" data-m="c44"><span class="t">cam44<i class="rec" id="r_c44"></i></span><div class="play" id="v_c44"><img id="i_c44" alt="Кадр cam44"></div><span class="b"><em id="b_c44"></em><button class="lnk" id="o_c44">Кадры и перемотка</button></span></div>
+  <button class="mon" data-m="site"><img id="i_site" alt="Снимок сайта komputerhelp24"><span class="t">Сайт komputerhelp24<i class="rec" id="r_site"></i></span><span class="b" id="b_site"></span></button>
+ </div>
+ <div class="cols">
+  <section class="box"><div class="hd"><h2>Что нового</h2></div><div class="list" id="feed"></div></section>
+  <section class="box"><div class="hd" id="ctabs"><h2>Чаты</h2><button class="tab" data-c="штаб" aria-selected="true">Штаб</button><button class="tab" data-c="cam44" aria-selected="false">cam44</button></div>
+   <div class="tools"><button class="btn" id="imp" aria-pressed="false">Только важное</button><input id="q" type="search" placeholder="Поиск по чату" aria-label="Поиск по чату"></div><div class="list" id="chat"></div></section>
+  <section class="box"><div class="hd" id="ntabs"><button class="tab loc" hidden data-n="notes" aria-selected="false">Разбор</button><button class="tab loc" hidden data-n="mat" aria-selected="false">Материал 5-й части</button><button class="tab" data-n="tg" aria-selected="true">Telegram и посты</button></div><div class="list" id="note"></div></section>
+ </div>
+ <div class="foot">
+  <section class="box"><div class="hd"><h2>Что пишет сайт</h2></div><div class="in" id="qa"></div></section>
+  <section class="box"><div class="hd"><h2 id="chsum">Проверки</h2></div><div class="in ch" id="ch"></div></section>
+  <section class="box"><div class="hd"><h2>Что делает сторож</h2></div><div class="in" id="logw"><pre id="log"></pre></div></section>
+ </div>
+</main>
+<div id="big" role="dialog" aria-modal="true" aria-labelledby="bt" hidden><div class="bar"><h2 id="bt"></h2><button class="btn" id="bplay">Смотреть эфир здесь</button><a class="btn" id="byt" target="_blank" rel="noopener">Открыть на YouTube</a><button class="btn" id="bx">Закрыть</button></div><div id="stage"></div>
+ <div id="rw"><span>Перемотка</span><input type="range" id="rng" min="0" step="1" aria-label="Перемотка кадров"><b id="rt"></b></div></div>
+<script>
+const $=i=>document.getElementById(i),LOCAL=['127.0.0.1','localhost'].includes(location.hostname),HQ_END=Date.parse('2026-12-31T14:59:52+03:00');
+document.body.className=LOCAL?'':'pub';document.querySelectorAll('.loc').forEach(e=>e.hidden=!LOCAL);
+let S=null,X=null,seen=null,notify=false,ac=null,chat='штаб',impOnly=false,ntab=LOCAL?'notes':'tg',big=null,imgKey=null,read={},cache={};
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const okId=x=>/^[\w-]{11}$/.test(x||''),emb=id=>'https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1',watch=id=>'https://www.youtube.com/watch?v='+id;
+const link=t=>esc(t).replace(/https:\/\/(?:youtu\.be|www\.youtube\.com|t\.me)\/[\w\-\/?=.]+/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u.replace('https://','').replace('www.','')+'</a>');
+function put(id,h){if(cache[id]===h)return false;cache[id]=h;$(id).innerHTML=h;return true}
+function dur(ms){if(ms<=0)return'вышло';const s=Math.floor(ms/1e3),d=Math.floor(s/86400),p=v=>String(v).padStart(2,'0');return(d?d+' д ':'')+p(Math.floor(s%86400/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)}
+function ago(ms){const m=Math.floor(ms/6e4);return m<1?'только что':m<60?m+' мин назад':Math.floor(m/60)+' ч '+m%60+' мин назад'}
+const KIND={'САЙТ':'Изменился сайт','САЙТ НЕ ЧИТАЕТСЯ':'Сайт не читается','САЙТ СНОВА ЧИТАЕТСЯ':'Сайт снова читается','ПОСТ YOUTUBE':'Пост на YouTube','НОВЫЙ ЭФИР':'Новый эфир','ЭФИР':'Начался эфир','ЭФИР КОНЧИЛСЯ':'Эфир закончился','CAM44':'Новая картинка на cam44','ОШИБКА':'Сбой проверки','ЖИВАЯ СТРАНИЦА':'Страница не обновилась','ЧАТ штаб':'Важное в чате штаба','ЧАТ cam44':'Важное в чате cam44','ВСПЛЕСК В ЧАТЕ':'Чат оживился'};
+const NAMES={krutoy:'Крутой',larper:'Ларпер',kriper:'Крипер2004',god2004:'god2004'};
+function parse(l){const m=l.match(/^(\d\d\.\d\d) (\d\d:\d\d):\d\d \[([^\]]+)\] ?([\s\S]*)$/);return m?{d:m[1],t:m[2],k:m[3],x:m[4],raw:l}:{d:'',t:'',k:'',x:l,raw:l}}
+const events=()=>(S.alerts||[]).map(parse).filter(e=>e.k!=='СТОРОЖ');
+function clock(){$('t_hq').textContent=dur(HQ_END-Date.now());const e=S&&S.site&&S.site.end;$('t_stop').textContent=e?dur(e-Date.now()):'нет';head()}
+function head(){if(!S)return;const age=Date.now()-S.ts,limit=LOCAL?6e4:12e5,n=new Date(S.ts),day=n.toLocaleDateString('ru',{day:'2-digit',month:'2-digit'});let c='ok',h='Всё спокойно';
+ const hour=events().filter(e=>{if(e.d!==day)return false;const[a,b]=e.t.split(':');return n.getHours()*60+n.getMinutes()-(+a*60+ +b)<=60&&!/СНОВА|ОШИБКА/.test(e.k)}).length;
+ if(hour){c='warn';h='За час '+hour+' '+(hour%10===1&&hour%100!==11?'событие':[2,3,4].includes(hour%10)&&![12,13,14].includes(hour%100)?'события':'событий')}
+ if(S.site&&S.site.down){c='bad';h='Сайт не читается'}if(age>limit){c='bad';h='Сторож молчит '+ago(age).replace(' назад','')}
+ $('lamp').className='lamp '+c;$('head').textContent=h;$('sub').textContent=LOCAL?(S.current&&S.current!=='жду'?'Сейчас проверяю: '+S.current:'Жду следующей проверки'):'Обновлено '+ago(age)+', обновляется раз в 6 минут'}
+function wall(){const m=S.streams||{},r=S.rec||{};
+ [['hq','doronin'],['c44','cam44']].forEach(([k,id])=>{const v=m[id]||{},a=r[id],on=a!=null&&a<120;$('r_'+k).className='rec '+(on?'on':'off');$('r_'+k).textContent=on?'запись':a==null?'записи нет':'запись стоит '+Math.round(a/60)+' мин';$('b_'+k).textContent=(v.live?(k==='c44'?'прямой эфир':'в эфире'):'эфир не идёт')+((S.shots||{})[k]&&!(k==='c44'&&v.live)?', кадр '+S.shots[k]:'');document.querySelector('[data-m='+k+']').classList.toggle('alarm',!v.live||!on)});
+ const c=m.cam44||{},pl=$('v_c44'),want=c.live&&okId(c.id)?c.id:'';if((pl.dataset.id||'')!==want){pl.dataset.id=want;const f=pl.querySelector('iframe');if(f)f.remove();if(want)pl.insertAdjacentHTML('beforeend','<iframe title="Эфир cam44" src="'+emb(want)+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>')}
+ const s=S.site||{};$('r_site').className='rec '+(s.down?'off':'');$('r_site').textContent=s.down?'не читается':'';$('b_site').textContent=(s.texts||[]).join(' · ')||s.shot||'';document.querySelector('[data-m=site]').classList.toggle('alarm',!!s.down);
+ const key=JSON.stringify([S.shots,S.img,s.shot]);if(key!==imgKey){imgKey=key;const v='?'+encodeURIComponent(key);$('i_hq').src='img/hq1.jpg'+v;$('i_c44').src='img/c441.jpg'+v;$('i_site').src='img/site.jpg'+v;if(big&&!$('stage').querySelector('iframe'))frame()}}
+function feed(){const ev=events().reverse(),fresh=seen?ev.filter(e=>!seen.has(e.raw)):[];
+ put('feed',ev.length?ev.map(e=>'<div class="ev '+(/ОШИБКА|НЕ ЧИТ|СТРАНИЦА/.test(e.k)?'bad':/СНОВА/.test(e.k)?'ok':'')+(e.fresh?' new':'')+'"><div class="h"><b>'+esc(KIND[e.k]||e.k)+'</b><time>'+esc(e.d+' '+e.t)+'</time></div><p>'+link(e.x)+'</p></div>').join(''):'<div class="empty">Пока ничего нового. Как только что-то изменится, это появится здесь.</div>');
+ if(fresh.length&&notify){if(ac)[0,.18].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i?880:660;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.14)});
+  if('Notification'in window&&Notification.permission==='granted')new Notification(KIND[fresh[0].k]||fresh[0].k,{body:fresh[0].x.slice(0,180)})}
+ seen=new Set(ev.map(e=>e.raw))}
+function chats(){if(!X)return;const L=(X.chats||{})[chat]||[],q=$('q').value.trim().toLowerCase(),box=$('chat'),stick=box.scrollTop+box.clientHeight>=box.scrollHeight-40||!cache.chat;
+ const F=L.filter(m=>(!impOnly||m.i)&&(!q||(m.u+' '+m.x).toLowerCase().includes(q)));
+ if(put('chat',F.length?F.map(m=>'<div class="m'+(m.o?' own':m.i?' imp':'')+'"><time title="'+esc(m.t)+'">'+esc(m.t.slice(6,11))+'</time><div><b>'+esc(m.u)+'</b> '+link(m.x)+'</div></div>').join(''):'<div class="empty">'+(q||impOnly?'Ничего не нашлось. Попробуй убрать фильтр.':'Сообщений пока нет.')+'</div>')&&stick)box.scrollTop=box.scrollHeight;
+ for(const c in X.chats){const A=X.chats[c],last=A.length?A[A.length-1].t+A[A.length-1].x:'';if(c===chat||!(c in read))read[c]=last;const at=A.findIndex(m=>m.t+m.x===read[c]),n=at<0?A.length:A.length-1-at,b=document.querySelector('[data-c="'+c+'"]');if(b){const h=(c==='штаб'?'Штаб':c)+(n?'<i>'+(n>99?'99+':n)+'</i>':'');if(b.innerHTML!==h)b.innerHTML=h}}}
+function notes(){let h='';
+ if(ntab==='notes')h=((X||{}).notes||[]).map(n=>'<div class="ev"><div class="h"><b>'+esc(n.k)+'</b><time>'+esc(n.t)+'</time></div><p>'+link(n.x)+'</p></div>').join('')||'<div class="empty">Здесь будут мои выводы по чатам и новым зацепкам.</div>';
+ else if(ntab==='mat')h=((X||{}).mat||[]).map(n=>'<div class="ev"><p><b>'+esc(n.h)+'</b></p>'+(n.x.length>220?'<p>'+link(n.x.slice(0,200))+'…</p><details><summary>Читать полностью</summary><p>'+link(n.x)+'</p></details>':'<p>'+link(n.x)+'</p>')+'</div>').join('')||'<div class="empty">Материала пока нет.</div>';
+ else h=(S.posts||[]).map(p=>'<div class="ev"><div class="h"><b>'+esc(p.k)+'</b><a target="_blank" rel="noopener" href="'+esc(p.u)+'">открыть</a></div><p>'+(esc(p.x)||'<span style="color:var(--mute)">без текста, только картинка</span>')+'</p></div>').join('')||'<div class="empty">Посты появятся после первой проверки.</div>';
+ put('note',h)}
+function streams(){const o=(S.others||[]).filter(x=>okId(x.id));put('others',o.map(x=>'<section class="box"><div class="hd"><h2>Сейчас в эфире: '+esc(NAMES[x.name]||x.name)+'</h2><a class="btn" target="_blank" rel="noopener" href="'+watch(x.id)+'">На YouTube</a></div><div class="vid"><iframe title="Эфир" src="'+emb(x.id)+'" allow="autoplay; encrypted-media" allowfullscreen></iframe></div></section>').join(''))}
+function foot(){const s=S.site||{},C=Object.entries(S.checks||{}),e=C.filter(([,c])=>c.result==='ошибка').length;
+ put('qa',((s.texts||[]).map(t=>'<div class="q"><b>'+esc(t)+'</b></div>').join('')+'<div class="q">Экран: '+esc(s.screen)+'</div>'+(s.ask?'<div class="q">Поле вопросов: '+esc(s.ask)+'</div>':'')+(s.qna||[]).slice().reverse().map(q=>'<div class="q">'+esc(q)+'</div>').join('')));
+ $('chsum').textContent=e?'Проверки: сбой в '+e:'Проверки: все в порядке';
+ put('ch',C.map(([k,c])=>'<div>'+esc(k)+'</div><span class="'+(c.running?'run':c.result==='ошибка'?'bad':'')+'">'+esc(c.running?'идёт':c.result)+'</span><span>'+esc(c.last)+'</span>').join(''));
+ const L=$('logw'),b=L.scrollTop+L.clientHeight>=L.scrollHeight-20;$('log').textContent=(S.log||[]).join('\n');if(b)L.scrollTop=L.scrollHeight}
+const hist=()=>X&&X.hist&&X.hist[big]||[];
+function frame(){const H=hist(),r=$('rng'),live=+r.value>=H.length;let im=$('stage').querySelector('img');if(!im){$('stage').innerHTML='<img alt="Кадр крупно">';im=$('stage').firstChild}
+ const base={hq:'img/hq1.jpg',c44:'img/c441.jpg',site:'img/site.jpg'}[big],src=live?base+'?'+encodeURIComponent(imgKey):'hist/'+H[r.value];if(im.getAttribute('src')!==src)im.src=src;$('rt').textContent=live?'сейчас':H[r.value].replace(/^\w+_(\d\d)(\d\d)_(\d\d)(\d\d)\.jpg$/,'$3:$4')}
+function open(k){big=k;const H=hist(),st=(S.streams||{})[k==='hq'?'doronin':'cam44']||{};$('rw').hidden=!H.length;$('rng').max=H.length;$('rng').value=H.length;$('bt').textContent={hq:'Штаб Доронина',c44:'cam44',site:'Сайт komputerhelp24'}[k];
+ $('byt').hidden=k==='site'||!okId(st.id);if(!$('byt').hidden)$('byt').href=watch(st.id);$('bplay').hidden=k!=='c44'||!okId(st.id);$('stage').innerHTML='';$('big').hidden=false;frame();$('bx').focus()}
+function shut(){const k=big;$('big').hidden=true;$('stage').innerHTML='';big=null;const b=document.querySelector('[data-m="'+k+'"]');if(b)b.focus()}
+function render(){wall();feed();streams();foot();chats();notes();clock()}
+let fails=0;
+async function load(){try{const r=await fetch('status.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;S=await r.json();{const x=await fetch((LOCAL?'local':'pub')+'.json?'+Date.now(),{cache:'no-store'});if(x.ok)X=await x.json()}fails=0;render()}catch(e){if(++fails>2){S=null;$('lamp').className='lamp bad';$('head').textContent=LOCAL?'Нет связи со сторожем':'Данные не загрузились';$('sub').textContent='Пробую ещё раз'}}}
+document.querySelectorAll('button.mon').forEach(b=>b.onclick=()=>S&&open(b.dataset.m));$('o_c44').onclick=()=>S&&open('c44');
+$('rng').oninput=frame;$('bx').onclick=shut;$('bplay').onclick=()=>{$('stage').innerHTML='<iframe title="Эфир cam44" src="'+emb(S.streams.cam44.id)+'" allow="autoplay; encrypted-media" allowfullscreen></iframe>'};
+addEventListener('keydown',e=>{if(big&&e.key==='Escape')shut()});
+function pick(id,at,v){document.querySelectorAll('#'+id+' .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset[at]===v))}
+$('ctabs').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;chat=b.dataset.c;pick('ctabs','c',chat);cache.chat='';chats()};
+$('ntabs').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;ntab=b.dataset.n;pick('ntabs','n',ntab);if(S)notes();$('note').scrollTop=0};pick('ntabs','n',ntab);
+$('imp').onclick=()=>{impOnly=!impOnly;$('imp').setAttribute('aria-pressed',impOnly);cache.chat='';chats()};$('q').oninput=()=>{cache.chat='';chats()};
+$('snd').onclick=async()=>{notify=!notify;if(notify){ac=ac||new AudioContext();if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}$('snd').setAttribute('aria-pressed',notify);$('snd').textContent=notify?'Оповещаю':'Оповещать меня'};
+setInterval(clock,1000);setInterval(load,LOCAL?3000:60000);load();
+</script></body></html>
